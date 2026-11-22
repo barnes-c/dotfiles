@@ -109,3 +109,5 @@ export ANTHROPIC_TELEMETRY=0
 
 # === Aliases ===
 source $HOME/.aliases
+
+command -v fzf >/dev/null && source <(fzf --zsh)

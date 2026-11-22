@@ -19,6 +19,6 @@ if command -v brew >/dev/null 2>&1; then
   BREWFILE="${BASEDIR}/Brewfile"
 
   # Full Brewfile (includes taps, formulas, casks, mas)
-  brew bundle dump --file="${BREWFILE}" --describe --force >/dev/null 2>&1 && \
+  brew bundle dump --file="${BREWFILE}" --force >/dev/null 2>&1 && \
     echo "Exported Brewfile to ${BREWFILE}"
 fi
