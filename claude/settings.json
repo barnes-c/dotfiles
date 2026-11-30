@@ -195,7 +195,11 @@
       "Skill(update-config:*)"
     ],
     "defaultMode": "auto",
-    "additionalDirectories": ["~/.puppetlabs", "~/go", "~/Code"]
+    "additionalDirectories": [
+      "~/.puppetlabs",
+      "~/go",
+      "~/Code"
+    ]
   },
   "hooks": {
     "Notification": [
@@ -263,6 +267,15 @@
           {
             "type": "command",
             "command": "/Users/barnes-c/.config/iterm2/cc-status"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c 'rex __internal session-start --agent claude --feature-session-naming=false 2>/dev/null || true'",
+            "timeout": 5
           }
         ]
       }
@@ -422,7 +435,10 @@
         "~/.config/containers",
         "~/.local/share/containers"
       ],
-      "allowRead": ["~/.ssh/known_hosts", "~/.config/gh"]
+      "allowRead": [
+        "~/.ssh/known_hosts",
+        "~/.config/gh"
+      ]
     },
     "enableWeakerNetworkIsolation": true
   },

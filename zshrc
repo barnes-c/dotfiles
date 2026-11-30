@@ -99,6 +99,9 @@ fi
 export PATH="$HOME/bin:$PATH"
 typeset -U path PATH
 
+# fzf key bindings: ctrl+r history, ctrl+t files, alt+c cd
+command -v fzf >/dev/null && source <(fzf --zsh)
+
 # Go
 export GOPATH=$(go env GOPATH 2>/dev/null || echo "$HOME/go")
 export PATH=$PATH:$GOPATH/bin
