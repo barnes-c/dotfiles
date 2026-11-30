@@ -14,6 +14,7 @@
           ~/.gitignore: gitignore
           ~/.config/git/hooks: githooks
           ~/.ssh/config: sshconfig
+          ~/.config/rex/init.lua: rex/init.lua
           ~/.zshrc: zshrc
           ~/.claude:
                   path: claude
