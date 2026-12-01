@@ -130,8 +130,6 @@ brew "pkgconf"
 brew "krunkit"
 # Tool for managing OCI containers and pods
 brew "podman"
-# Interpreted, interactive, object-oriented programming language
-brew "python@3.14"
 # Alternative to docker-compose using podman
 brew "podman-compose"
 # Object-relational database system
@@ -140,6 +138,8 @@ brew "postgresql@17", link: true
 brew "protobuf"
 # Interpreted, interactive, object-oriented programming language
 brew "python@3.12"
+# Interpreted, interactive, object-oriented programming language
+brew "python@3.14"
 # Search tool like grep and The Silver Searcher
 brew "ripgrep"
 # Tool to convert RPM package to CPIO archive
@@ -257,6 +257,7 @@ vscode "esbenp.prettier-vscode"
 vscode "gitlab.gitlab-workflow"
 vscode "golang.go"
 vscode "hashicorp.terraform"
+vscode "huayangtian.merino-dark-rex"
 vscode "ibm.output-colorizer"
 vscode "mads-hartmann.bash-ide-vscode"
 vscode "mechatroner.rainbow-csv"
