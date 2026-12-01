@@ -113,4 +113,10 @@ export ANTHROPIC_TELEMETRY=0
 # === Aliases ===
 source $HOME/.aliases
 
-command -v fzf >/dev/null && source <(fzf --zsh)
+# fzf < 0.48 lacks --zsh; fall back to the distro-packaged key bindings
+if _fzf_init=$(fzf --zsh 2>/dev/null); then
+  eval "$_fzf_init"
+elif [[ -f /usr/share/fzf/shell/key-bindings.zsh ]]; then
+  source /usr/share/fzf/shell/key-bindings.zsh
+fi
+unset _fzf_init

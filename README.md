@@ -53,6 +53,17 @@ git clone https://github.com/zsh-users/zsh-completions \
   ${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/zsh-completions
 ```
 
+### fzf on Linux
+
+On macOS fzf comes from the `Brewfile`. On Linux, install the binary into `~/bin` (already on
+`PATH`; on CERN this is AFS, so it is shared across hosts):
+
+```bash
+git clone --depth 1 https://github.com/junegunn/fzf.git ~/.fzf
+~/.fzf/install --bin
+mkdir -p ~/bin && ln -sf ~/.fzf/bin/fzf ~/bin/fzf
+```
+
 ### Homebrew
 
 To restore the recorded formulas, casks and taps:
