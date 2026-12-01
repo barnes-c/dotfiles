@@ -34,3 +34,10 @@
           /etc/hosts:
                   path: hosts
                   if: '[ "$(uname)" = Linux ] && ! hostname -f 2>/dev/null | grep -q cern.ch'
+
+- shell:
+          - command: |
+                  [ "$(uname)" != Darwin ] && exit 0
+                  defaults write com.superlogical.rex Workspace.terminalCopyOnSelect -bool true
+                  defaults write com.superlogical.rex Workspace.terminalSmoothScrolling -bool true
+            description: Configuring Rex app settings
