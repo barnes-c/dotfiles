@@ -36,7 +36,9 @@ fi
 [ -n "$WORKTREE" ] && LINE1="$LINE1 ${DIM}(wt: $WORKTREE)${OFF}"
 if [ -n "$PR_NUM" ]; then
   [[ $PR_URL == */merge_requests/* ]] && P='!' || P='#'
-  LINE1="$LINE1  ${CYAN}${P}${PR_NUM}${OFF}"
+  PR="${P}${PR_NUM}"
+  [ -n "$PR_URL" ] && PR=$'\033]8;;'"$PR_URL"$'\033\\'"$PR"$'\033]8;;\033\\'
+  LINE1="$LINE1  ${CYAN}${PR}${OFF}"
 fi
 printf '%s\n' "$LINE1"
 
