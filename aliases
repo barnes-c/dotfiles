@@ -30,7 +30,8 @@ alias terraform="tofu"
 
 # homelab: GitLab-managed state and its encryption passphrase, only inside cluster/tofu.
 tofu() {
-  if [[ ${PWD:l} == ${HOME:l}/code/homelab/cluster/tofu* ]]; then
+  if [[ ${PWD:l} == ${HOME:l}/code/homelab/cluster/tofu* ||
+        ${PWD:l} == ${HOME:l}/code/homelab/.claude/worktrees/*/cluster/tofu* ]]; then
     local state="https://gitlab.com/api/v4/projects/88914535/terraform/state/homelab"
     TF_HTTP_ADDRESS="$state" TF_HTTP_LOCK_ADDRESS="$state/lock" TF_HTTP_UNLOCK_ADDRESS="$state/lock" \
     TF_HTTP_USERNAME=barnes-c \
