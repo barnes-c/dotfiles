@@ -150,7 +150,7 @@ brew "shellcheck"
 # CLI for generating a Software Bill of Materials from container images
 brew "syft"
 # Easiest, most secure way to use WireGuard and 2FA
-brew "tailscale"
+brew "tailscale", restart_service: :changed
 # CLI to sort Terraform variables and outputs
 brew "tfsort"
 # Display directories as trees (with optional color/HTML output)

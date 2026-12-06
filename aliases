@@ -28,7 +28,7 @@ alias python="python3"
 alias tf="tofu"
 alias terraform="tofu"
 
-# homelab: GitLab-managed state and its encryption passphrase, only inside cluster/tofu.
+# homelab: GitLab-managed state and its encryption passphrase, only inside cluster/tofu (also in worktrees).
 tofu() {
   if [[ ${PWD:l} == ${HOME:l}/code/homelab/cluster/tofu* ||
         ${PWD:l} == ${HOME:l}/code/homelab/.claude/worktrees/*/cluster/tofu* ]]; then
