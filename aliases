@@ -84,7 +84,36 @@ alias week="date +%V"
 
 # Get macOS Software Updates, and update installed Homebrew packages, and Xcode
 # -y auto-approves; --no-quit prevents running cask apps from being closed.
-alias update="sudo softwareupdate -i -a; mas upgrade 497799835 || true; brew update; brew upgrade -y --no-quit; brew cleanup"
+unalias update 2>/dev/null
+update() {
+  sudo softwareupdate -i -a
+  mas upgrade 497799835 || true
+  brew update
+  brew upgrade -y --no-quit
+
+  # tailscale runs as a root brew service, so its kegs are root-owned and brew cleanup can't remove them
+  local cellar=/opt/homebrew/Cellar/tailscale current keg restarted=0
+  current=${$(readlink /opt/homebrew/opt/tailscale):t}
+  for keg in $cellar/*(N/); do
+    [[ ${keg:t} == $current ]] && continue
+    sudo rm -rf $keg && restarted=1
+  done
+  (( restarted )) && sudo brew services restart tailscale
+
+  brew cleanup
+
+  # the Rex app resets the server's tailnet to its defaults (official control server) when it reconnects
+  # Rex node name = system tailscale name without "-ts" (mac-work-ts -> mac-work)
+  if [[ $(rex server status --json 2>/dev/null | jq -r '.tailscale.control_url // empty') != https://headscale.barnes.biz:8443 ]]; then
+    local rex_name=$(tailscale status --json 2>/dev/null | jq -r '.Self.DNSName | split(".")[0] | sub("-ts$"; "")')
+    if [[ -n $rex_name ]]; then
+      rex server tailscale off
+      rex server tailscale on --control-url https://headscale.barnes.biz:8443 --hostname $rex_name
+    else
+      echo "rex: couldn't get the node name from tailscale; run rex server tailscale on manually" >&2
+    fi
+  fi
+}
 
 alias chrome='/Applications/Google\ Chrome.app/Contents/MacOS/Google\ Chrome'
 
