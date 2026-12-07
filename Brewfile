@@ -145,14 +145,20 @@ brew "ripgrep"
 brew "rpiboot"
 # Powerful, clean, object-oriented scripting language
 brew "ruby"
+# Command-line tool for the Amazon S3 service
+brew "s3cmd"
 # Static analysis and lint tool, for (ba)sh scripts
 brew "shellcheck"
 # CLI for generating a Software Bill of Materials from container images
 brew "syft"
 # Easiest, most secure way to use WireGuard and 2FA
 brew "tailscale", restart_service: :changed
+# Linter for Terraform files
+brew "tflint"
 # CLI to sort Terraform variables and outputs
 brew "tfsort"
+# HTTP/HTTPS proxy for POSIX systems
+brew "tinyproxy", restart_service: :changed
 # Display directories as trees (with optional color/HTML output)
 brew "tree"
 # Markup-based typesetting system
