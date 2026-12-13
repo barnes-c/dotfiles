@@ -279,4 +279,5 @@
     "editor.defaultFormatter": "redhat.vscode-xml",
   },
   "workbench.colorTheme": "Merino Dark (Rex)",
+  "terminal.integrated.copyOnSelection": true,
 }
