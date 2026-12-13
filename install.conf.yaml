@@ -22,6 +22,9 @@
           /etc/krb5.conf:
                   path: krb5.conf
                   if: '[ "$(uname)" = Darwin ]'
+          ~/.gnupg/gpg-agent.conf:
+                  path: gpg-agent.conf
+                  if: '[ "$(uname)" = Darwin ]'
           ~/.lima/_templates/claude.yaml:
                   path: lima/claude.yaml
                   if: '[ "$(uname)" = Darwin ]'

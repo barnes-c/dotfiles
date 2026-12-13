@@ -1,7 +1,6 @@
 [user]
 	email      = christopher@barnes.biz
 	name       = Christopher Barnes
-	signingkey = ~/.ssh/personal.pub
 
 [color]
 	diff = auto
@@ -9,6 +8,9 @@
 	branch = auto
 
 [commit]
+	gpgSign = true
+
+[tag]
 	gpgSign = true
 
 [credential]
@@ -21,8 +23,9 @@
 	prompt = false
 
 [gpg]
-	format = ssh
+	format = openpgp
 
+# Verifies commits signed with the earlier SSH key.
 [gpg "ssh"]
 	allowedSignersFile = ~/.ssh/git_signers
 
