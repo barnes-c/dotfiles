@@ -280,4 +280,5 @@
   },
   "workbench.colorTheme": "Merino Dark (Rex)",
   "terminal.integrated.copyOnSelection": true,
+  "restructuredtext.editor.ime.suppressKeyBindings": true,
 }
