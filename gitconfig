@@ -44,6 +44,10 @@
 [init]
 	defaultBranch = master
 
+# Per-machine overrides (untracked). Kept above the CERN includes so those still win.
+[include]
+	path = ~/.gitconfig.local
+
 [includeIf "gitdir:/afs/cern.ch/user/c/chbarnes/"]
     path = ~/.gitconfig.cern
 
