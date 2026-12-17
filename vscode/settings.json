@@ -21,17 +21,17 @@
     "markdown": false,
     "scminput": false,
     "yaml": true,
-    "html": true,
+    "html": true
   },
   "[python]": {
     "editor.formatOnType": true,
-    "editor.defaultFormatter": "ms-python.black-formatter",
+    "editor.defaultFormatter": "ms-python.black-formatter"
   },
   "git.openRepositoryInParentFolders": "never",
   "errorLens.enabledDiagnosticLevels": ["warning", "info"],
   "workbench.startupEditor": "none",
   "[json]": {
-    "editor.defaultFormatter": "vscode.json-language-features",
+    "editor.defaultFormatter": "vscode.json-language-features"
   },
   "editor.minimap.enabled": false,
   "vsicons.dontShowNewVersionMessage": true,
@@ -52,7 +52,7 @@
     "vs-kubernetes.minikube-show-information-expiration": "2027-03-21T12:14:27.636Z",
     "vscode-kubernetes.helm-path-linux": "/home/barnes-c/.local/state/vs-kubernetes/tools/helm/linux-arm64/helm",
     "vscode-kubernetes.minikube-path-linux": "/home/barnes-c/.local/state/vs-kubernetes/tools/minikube/linux-arm64/minikube",
-    "vs-kubernetes.crd-code-completion": "enabled",
+    "vs-kubernetes.crd-code-completion": "enabled"
   },
   "terminal.integrated.defaultProfile.linux": "zsh",
   "remote.SSH.connectTimeout": 120,
@@ -63,16 +63,16 @@
   "[go]": {
     "editor.formatOnSave": true,
     "editor.codeActionsOnSave": {
-      "source.organizeImports": "always",
+      "source.organizeImports": "always"
     },
-    "editor.defaultFormatter": "golang.go",
+    "editor.defaultFormatter": "golang.go"
   },
   "[go.mod]": {
     "editor.formatOnSave": true,
     "editor.codeActionsOnSave": {
-      "source.organizeImports": "always",
+      "source.organizeImports": "always"
     },
-    "editor.defaultFormatter": "golang.go",
+    "editor.defaultFormatter": "golang.go"
   },
   "go.toolsManagement.autoUpdate": true,
   "makefile.configureOnOpen": true,
@@ -85,7 +85,7 @@
   "notebook.insertFinalNewline": true,
   "notebook.cellToolbarLocation": {
     "default": "right",
-    "jupyter-notebook": "right",
+    "jupyter-notebook": "right"
   },
   "docker.extension.dockerEngineAvailabilityPrompt": false,
   "editor.unicodeHighlight.invisibleCharacters": false,
@@ -95,30 +95,30 @@
     "**/.trunk/*logs/": true,
     "**/.trunk/*notifications/": true,
     "**/.trunk/*out/": true,
-    "**/.trunk/*plugins/": true,
+    "**/.trunk/*plugins/": true
   },
   "files.watcherExclude": {
     "**/.trunk/*actions/": true,
     "**/.trunk/*logs/": true,
     "**/.trunk/*notifications/": true,
     "**/.trunk/*out/": true,
-    "**/.trunk/*plugins/": true,
+    "**/.trunk/*plugins/": true
   },
   "[yaml]": {
-    "editor.defaultFormatter": "redhat.vscode-yaml",
+    "editor.defaultFormatter": "redhat.vscode-yaml"
   },
   "[opentofu]": {
-    "editor.defaultFormatter": "opentofu.vscode-opentofu",
+    "editor.defaultFormatter": "opentofu.vscode-opentofu"
   },
   "[dockerfile]": {
-    "editor.defaultFormatter": "ms-azuretools.vscode-containers",
+    "editor.defaultFormatter": "ms-azuretools.vscode-containers"
   },
   "yaml.maxItemsComputed": 50000,
   "workbench.editor.empty.hint": "hidden",
   "remote.SSH.serverInstallPath": {
     "*.cern.ch": "/tmp/chbarnes",
     "aiadm": "/tmp/chbarnes",
-    "lxplus": "/tmp/chbarnes",
+    "lxplus": "/tmp/chbarnes"
   },
   "remote.SSH.lockfilesInTmp": true,
   "editor.renderWhitespace": "all",
@@ -129,41 +129,41 @@
     "editor.quickSuggestions": {
       "other": true,
       "comments": false,
-      "strings": true,
+      "strings": true
     },
-    "editor.defaultFormatter": "redhat.vscode-yaml",
+    "editor.defaultFormatter": "redhat.vscode-yaml"
   },
   "[github-actions-workflow]": {
-    "editor.defaultFormatter": "redhat.vscode-yaml",
+    "editor.defaultFormatter": "redhat.vscode-yaml"
   },
   "terminal.integrated.stickyScroll.enabled": false,
   "[typescript]": {
     "editor.formatOnSave": true,
     "editor.codeActionsOnSave": {
-      "source.organizeImports": "always",
+      "source.organizeImports": "always"
     },
-    "editor.defaultFormatter": "vscode.typescript-language-features",
+    "editor.defaultFormatter": "vscode.typescript-language-features"
   },
   "[typescriptreact]": {
     "editor.formatOnSave": true,
     "editor.codeActionsOnSave": {
-      "source.organizeImports": "always",
+      "source.organizeImports": "always"
     },
-    "editor.defaultFormatter": "vscode.typescript-language-features",
+    "editor.defaultFormatter": "vscode.typescript-language-features"
   },
   "[javascript]": {
     "editor.formatOnSave": true,
     "editor.codeActionsOnSave": {
-      "source.organizeImports": "always",
+      "source.organizeImports": "always"
     },
-    "editor.defaultFormatter": "vscode.typescript-language-features",
+    "editor.defaultFormatter": "vscode.typescript-language-features"
   },
   "[javascriptreact]": {
     "editor.formatOnSave": true,
     "editor.codeActionsOnSave": {
-      "source.organizeImports": "always",
+      "source.organizeImports": "always"
     },
-    "editor.defaultFormatter": "vscode.typescript-language-features",
+    "editor.defaultFormatter": "vscode.typescript-language-features"
   },
   "editor.autoIndentOnPaste": true,
   "typescript.preferences.organizeImports": {},
@@ -172,13 +172,13 @@
   "opa.dependency_paths.opa": "/Users/barnes-c/opa",
   "typescript.updateImportsOnFileMove.enabled": "always",
   "[markdown]": {
-    "editor.defaultFormatter": "DavidAnson.vscode-markdownlint",
+    "editor.defaultFormatter": "DavidAnson.vscode-markdownlint"
   },
   "[bibtex]": {
-    "editor.defaultFormatter": "James-Yu.latex-workshop",
+    "editor.defaultFormatter": "James-Yu.latex-workshop"
   },
   "[latex]": {
-    "editor.defaultFormatter": "James-Yu.latex-workshop",
+    "editor.defaultFormatter": "James-Yu.latex-workshop"
   },
   "latex-workshop.bibtex-fields.sort.enabled": true,
   "latex-workshop.bibtex-format.sort.enabled": true,
@@ -195,70 +195,70 @@
         "-shell-escape",
         "-pdf",
         "-outdir=%OUTDIR%",
-        "%DOC%",
+        "%DOC%"
       ],
       "env": {
-        "PATH": "/Library/TeX/texbin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin",
-      },
-    },
+        "PATH": "/Library/TeX/texbin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+      }
+    }
   ],
   "latex-workshop.formatting.latex": "latexindent",
   "latex-workshop.formatting.tex-fmt.path": "latexindent",
   "latex-workshop.latex.recipes": [
     {
       "name": "latexmk",
-      "tools": ["latexmk"],
+      "tools": ["latexmk"]
     },
     {
       "name": "latexmk (latexmkrc)",
-      "tools": ["latexmk_rconly"],
+      "tools": ["latexmk_rconly"]
     },
     {
       "name": "latexmk (lualatex)",
-      "tools": ["lualatexmk"],
+      "tools": ["lualatexmk"]
     },
     {
       "name": "latexmk (xelatex)",
-      "tools": ["xelatexmk"],
+      "tools": ["xelatexmk"]
     },
     {
       "name": "pdflatex -> bibtex -> pdflatex * 2",
-      "tools": ["pdflatex", "bibtex", "pdflatex", "pdflatex"],
+      "tools": ["pdflatex", "bibtex", "pdflatex", "pdflatex"]
     },
     {
       "name": "Compile Rnw files",
-      "tools": ["rnw2tex", "latexmk"],
+      "tools": ["rnw2tex", "latexmk"]
     },
     {
       "name": "Compile Jnw files",
-      "tools": ["jnw2tex", "latexmk"],
+      "tools": ["jnw2tex", "latexmk"]
     },
     {
       "name": "Compile Pnw files",
-      "tools": ["pnw2tex", "latexmk"],
+      "tools": ["pnw2tex", "latexmk"]
     },
     {
       "name": "tectonic",
-      "tools": ["tectonic"],
+      "tools": ["tectonic"]
     },
     {
       "name": "latexmk (pdf, shell-escape, outdir)",
-      "tools": ["latexmk"],
-    },
+      "tools": ["latexmk"]
+    }
   ],
   "workbench.editorAssociations": {
     "*.copilotmd": "vscode.markdown.preview.editor",
-    "*.pdf": "latex-workshop-pdf-hook",
+    "*.pdf": "latex-workshop-pdf-hook"
   },
   "claudeCode.preferredLocation": "sidebar",
   "[terraform]": {
-    "editor.defaultFormatter": "hashicorp.terraform",
+    "editor.defaultFormatter": "hashicorp.terraform"
   },
   "terminal.integrated.initialHint": false,
   "python.analysis.typeCheckingMode": "strict",
   "chat.agentsControl.enabled": false,
   "[nginx]": {
-    "editor.defaultFormatter": "ahmadalli.vscode-nginx-conf",
+    "editor.defaultFormatter": "ahmadalli.vscode-nginx-conf"
   },
   "update.showReleaseNotes": false,
   "chat.tools.urls.autoApprove": {
@@ -266,19 +266,19 @@
     "https://github.com/microsoft/vscode/wiki/*": true,
     "https://www.talos.dev": {
       "approveRequest": false,
-      "approveResponse": true,
+      "approveResponse": true
     },
     "https://aquasecurity.github.io": {
       "approveRequest": false,
-      "approveResponse": true,
-    },
+      "approveResponse": true
+    }
   },
   "chat.viewSessions.orientation": "stacked",
   "chat.editing.confirmEditRequestRemoval": false,
   "[xml]": {
-    "editor.defaultFormatter": "redhat.vscode-xml",
+    "editor.defaultFormatter": "redhat.vscode-xml"
   },
   "workbench.colorTheme": "Merino Dark (Rex)",
   "terminal.integrated.copyOnSelection": true,
-  "restructuredtext.editor.ime.suppressKeyBindings": true,
+  "restructuredtext.editor.ime.suppressKeyBindings": true
 }
