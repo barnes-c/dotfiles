@@ -33,11 +33,11 @@ LINE1="${DIR##*/}"
 if BRANCH=$(git -C "$DIR" branch --show-current 2>/dev/null) && [ -n "$BRANCH" ]; then
   LINE1="$LINE1 ⎇ $BRANCH"
 fi
-# Fallback when Claude Code hasn't linked a PR: ask gh, cached for 5 min (empty results too).
+# Fallback when Claude Code hasn't linked a PR: ask gh, cached 5 min (1 min if no PR, so new ones show up quickly).
 if [ -z "$PR_NUM" ] && [ -n "$BRANCH" ] && command -v gh >/dev/null; then
   TOP=$(git -C "$DIR" rev-parse --show-toplevel 2>/dev/null)
   CACHE="${TMPDIR:-/tmp}/claude-statusline-pr/$(printf '%s' "$TOP@$BRANCH" | tr '/' '_')"
-  if [ -z "$(find "$CACHE" -mmin -5 2>/dev/null)" ]; then
+  if [ -z "$(find "$CACHE" -mmin -1 -o -size +0 -mmin -5 2>/dev/null)" ]; then
     mkdir -p "${CACHE%/*}"
     (cd "$DIR" && gh pr view --json number,url,state \
       -q 'select(.state == "OPEN") | "\(.number) \(.url)"' 2>/dev/null) >"$CACHE"
