@@ -39,8 +39,10 @@ Link targets are conditional on platform via `if:` guards in the config:
 takes effect immediately. Note `claude/CLAUDE.md` is the global, all-projects preferences file —
 distinct from this repo-scoped one.
 
-Claude may commit, push and open PRs only in the repos listed in `claude/hooks/allowed-repos`
-(`~/Code/<name>` and `github.com/barnes-c/<name>`); elsewhere the user does. Two layers enforce it:
+Claude may commit, push and open PRs only in the repos listed in `claude/hooks/allowed-repos`, one
+`host/owner/repo` pattern per line, matched against the URL of `origin`; elsewhere the user does. Merge
+requests need an explicit `glab mr create -R chbarnes/<repo>`, because in a fork `glab` may pick the
+upstream project. Two layers enforce it:
 
 - `githooks/claude-guard`, run by the global `prepare-commit-msg` and `pre-push` git hooks when
   `CLAUDECODE` is set, covers commits and pushes however they are started
@@ -49,11 +51,11 @@ Claude may commit, push and open PRs only in the repos listed in `claude/hooks/a
 
 Claude's `gh` and GitHub pushes use the fine-grained token in `~/.config/gh-agent/hosts.yml`, not the
 user's login: `settings.json` sets `GH_CONFIG_DIR` and loads `gitconfig.agent`. The token is limited to the
-same repos, so add a new repo both to `allowed-repos` and to the token on GitHub. Other agents can use the
+same repos, so add a new GitHub repo both to `allowed-repos` and to the token. Other agents can use the
 token by setting the same variables.
 
 Don't deny these in `settings.json` as well: a deny rule overrides the allowlist. Default branches of the
-listed repos are protected, so changes go through PRs.
+listed GitHub repos are protected; on GitLab `claude-guard` refuses Claude's pushes to `master` and `main`.
 
 ### Git identity switching
 
