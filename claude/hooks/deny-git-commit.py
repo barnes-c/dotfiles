@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""PreToolUse hook: refuse git commit/tag/push and PR creation outside allow-listed repos.
+"""PreToolUse hook: keep Claude's commits, tags, pushes and PRs to allow-listed repos.
 
-Permission rules match on a command prefix, so they miss the forms that do not
-start with "git commit" -- `git -c user.name=x commit`, `FOO=bar git commit`,
-`cd repo && git commit`. This tokenises the command instead and inspects every
-pipeline segment, so the position of the git call in the line does not matter.
-It follows `cd` and `git -C` to find which repo each call targets.
+githooks/claude-guard enforces this for commits and pushes from inside git, however
+the command is spelled. This hook covers what git cannot see (gh, glab, tags, and
+switching the git hooks off) and gives an early, clear refusal for the rest.
+
+It reads command text, so it is a guard rail, not a security boundary.
 
 Exit 0 allows the command; exit 2 blocks it and shows stderr to Claude.
 """
@@ -17,164 +17,255 @@ import shlex
 import subprocess
 import sys
 
-# Repos where Claude may commit, tag, push and open PRs. Worktrees of these count as the repo.
-ALLOWED_REPOS = {
-    "~/Code/blog",
-    "~/Code/chep-2026",
-    "~/Code/dashboard-as-code",
-    "~/Code/dotfiles",
-    "~/Code/homelab",
-    "~/Code/homelab-issues",
-    "~/Code/renovate-config",
-    "~/Code/resume",
-    "~/Code/thesis",
+# One repo name per line: ~/Code/<name>, github.com/barnes-c/<name>.
+ALLOWLIST = os.path.join(os.path.dirname(os.path.realpath(__file__)), "allowed-repos")
+OWNER = "barnes-c"
+TEMP_DIRS = ("/tmp/", "/private/tmp/", "/var/folders/", "/private/var/folders/")
+
+GIT_GUARDED = {"commit", "tag", "push"}
+FORGE_GUARDED = {
+    "gh": {
+        "pr": {"create", "new", "merge"},
+        "release": {"create", "new", "edit", "delete", "upload", "delete-asset"},
+    },
+    "glab": {
+        "mr": {"create", "new", "merge", "accept"},
+        "release": {"create", "delete", "upload"},
+    },
 }
+# API calls that do the same as the above, or that lift branch protection.
+API_GUARDED = re.compile(r"/(pulls|pulls/\d+/merge|merges|git/.+|contents/.+|releases.*)$")
+API_PROTECTION = re.compile(r"/(rulesets|branches/.+/protection)")
+GRAPHQL_GUARDED = re.compile(
+    r"(create|merge)PullRequest\b|AutoMerge|createCommitOnBranch|(create|update|delete)Refs?\b"
+    r"|mergeBranch|RepositoryRuleset|BranchProtection"
+)
 
-GUARDED = {"commit", "tag", "push"}
-
-# Forge CLI calls that open a PR/MR.
-PR_CREATE = {"gh": ["pr", "create"], "glab": ["mr", "create"]}
-
-# Characters that separate commands when unquoted.
 SEPARATORS = ";&|()\n"
-
-# git's own global options, before the subcommand. Those in the first set
-# consume the token after them, so the subcommand sits two places on.
-FLAGS_WITH_VALUE = {
-    "-c",
-    "-C",
-    "--git-dir",
-    "--work-tree",
-    "--namespace",
-    "--exec-path",
-    "--super-prefix",
-}
-
-# `git tag` with no arguments, or with these, only lists tags.
+SHELLS = {"sh", "bash", "zsh", "dash"}
+GIT_FLAGS_WITH_VALUE = {"-c", "--namespace", "--exec-path", "--super-prefix", "--config-env"}
 TAG_LIST_FLAGS = {"-l", "--list"}
+REDIRECTING_VARS = ("GIT_DIR=", "GIT_WORK_TREE=", "GIT_COMMON_DIR=", "GH_REPO=", "GH_HOST=")
 
 
 def normalise(path):
     return os.path.realpath(os.path.expanduser(path)).casefold()
 
 
-def repo_of(path):
-    """The main repo for path, also when path is inside one of its worktrees."""
-    try:
-        out = subprocess.run(
-            ["git", "-C", path, "rev-parse", "--path-format=absolute", "--git-common-dir"],
-            capture_output=True,
-            text=True,
-            timeout=5,
-        )
-    except (OSError, subprocess.TimeoutExpired):
-        return None
+def allowed_names():
+    with open(ALLOWLIST) as f:
+        return {line.strip().casefold() for line in f if line.strip()}
+
+
+def path_allowed(path):
+    """Whether path is in an allow-listed or throwaway repo; worktrees count as their repo."""
+    out = subprocess.run(
+        ["git", "-C", path, "rev-parse", "--path-format=absolute", "--git-common-dir"],
+        capture_output=True,
+        text=True,
+        timeout=5,
+    )
     if out.returncode != 0:
-        return None
-    return normalise(os.path.dirname(out.stdout.strip().rstrip("/")))
+        return False
+    repo = normalise(os.path.dirname(out.stdout.strip().rstrip("/")))
+    return repo.startswith(TEMP_DIRS) or repo in {
+        normalise(f"~/Code/{name}") for name in allowed_names()
+    }
 
 
-def split_segments(command):
+def slug_allowed(slug):
+    slug = re.sub(r"^(https://)?github\.com/", "", slug.casefold())
+    owner, _, name = slug.partition("/")
+    return owner == OWNER and name in allowed_names()
+
+
+def tokenise(command):
+    command = command.replace("\\\n", " ")
     lexer = shlex.shlex(command, posix=True, punctuation_chars=SEPARATORS)
     lexer.whitespace = " \t\r"
     lexer.whitespace_split = True
     lexer.commenters = ""
     try:
-        tokens = list(lexer)
+        return list(lexer)
     except ValueError:
-        # Unbalanced quotes (e.g. an apostrophe in a heredoc); split on every
-        # separator, quoted or not, rather than let the command through unchecked.
-        return [part.split() for part in re.split(f"[{SEPARATORS}]+", command)]
+        # Unbalanced quotes, e.g. an apostrophe in a heredoc: ignore quoting, so
+        # that quoted text may be blocked but nothing gets through unchecked.
+        return re.findall(rf"[{SEPARATORS}]+|[^\s{SEPARATORS}]+", re.sub(r"[\"'`]", " ", command))
 
-    segments = [[]]
-    for token in tokens:
+
+def option(args, *names):
+    """Value of the first of names in args, as `-R x`, `-Rx`, `--repo x` or `--repo=x`."""
+    for i, arg in enumerate(args):
+        for name in names:
+            if arg == name:
+                return args[i + 1] if i + 1 < len(args) else ""
+            if name.startswith("--") and arg.startswith(name + "="):
+                return arg[len(name) + 1 :]
+            if not name.startswith("--") and arg.startswith(name):
+                return arg[len(name) :]
+    return None
+
+
+def check_git(args, cwd, redirected):
+    directory, i = cwd, 0
+    while i < len(args) and args[i].startswith("-"):
+        if args[i].casefold().startswith("--config-env=core.hookspath"):
+            return "git with core.hooksPath overridden"
+        if args[i] == "-C" and i + 1 < len(args):
+            directory = os.path.join(directory, os.path.expanduser(args[i + 1]))
+            i += 2
+        elif args[i].startswith(("--git-dir", "--work-tree")):
+            redirected = True
+            i += 1 if "=" in args[i] else 2
+        elif args[i] in GIT_FLAGS_WITH_VALUE:
+            if i + 1 < len(args) and args[i + 1].casefold().startswith("core.hookspath"):
+                return "git with core.hooksPath overridden"
+            i += 2
+        else:
+            i += 1
+    if i >= len(args):
+        return None
+    sub, rest = args[i], args[i + 1 :]
+
+    if sub == "config":
+        words = [a.casefold() for a in rest]
+        if "core.hookspath" in words and (
+            words[-1] != "core.hookspath" or any(w.startswith(("--unset", "unset")) for w in words)
+        ):
+            return "changing core.hooksPath"
+    if sub == "push" and "--no-verify" in rest:
+        return "git push --no-verify"
+    if sub not in GIT_GUARDED:
+        return None
+    if sub == "tag" and (not rest or TAG_LIST_FLAGS & set(rest)):
+        return None
+    if redirected or not path_allowed(directory):
+        return f"git {sub} in {directory}"
+    return None
+
+
+def check_api(args):
+    text = " ".join(args)
+    if any(a.strip("/") == "graphql" for a in args):
+        return "gh api graphql mutation" if GRAPHQL_GUARDED.search(text) else None
+    method = option(args, "-X", "--method")
+    if method is None:
+        sends_body = any(option(args, n) is not None for n in ("-f", "-F", "--field", "--raw-field", "--input"))
+        method = "POST" if sends_body else "GET"
+    if method.upper() == "GET":
+        return None
+    for arg in args:
+        match = re.match(r"(?:https://api\.github\.com)?/?repos/([^/]+/[^/]+)(/[^?]*)?", arg)
+        if not match:
+            continue
+        slug, path = match[1], (match[2] or "").rstrip("/")
+        if API_PROTECTION.search(path):
+            return f"gh api {method.upper()} {path}"
+        if API_GUARDED.search(path) and not slug_allowed(slug):
+            return f"gh api {method.upper()} on {slug}"
+    return None
+
+
+def check_forge(program, args, cwd, redirected):
+    repo = option(args, "-R", "--repo")
+    words, skip = [], False
+    for arg in args:
+        if skip:
+            skip = False
+        elif arg in ("-R", "--repo"):
+            skip = True
+        elif not arg.startswith("-"):
+            words.append(arg)
+    if not words:
+        return None
+    if words[0] == "api":
+        return check_api(args) if program == "gh" else None
+    if len(words) < 2 or words[1] not in FORGE_GUARDED[program].get(words[0], ()):
+        return None
+    call = f"{program} {words[0]} {words[1]}"
+    if repo is not None:
+        return None if program == "gh" and slug_allowed(repo) else f"{call} on {repo}"
+    return f"{call} in {cwd}" if redirected or not path_allowed(cwd) else None
+
+
+def check(command, cwd):
+    """What to block in command, or None."""
+    segments, stack, redirected = [[]], [], False
+    for token in tokenise(command):
         if token and not token.strip(SEPARATORS):
+            segments.extend([c] for c in token if c in "()")
             segments.append([])
         else:
             segments[-1].append(token)
-    return segments
 
-
-def blocked_calls(command, cwd):
-    """Yield (call, directory) for each guarded call outside the allowlist."""
-    allowed = {normalise(p) for p in ALLOWED_REPOS}
-
-    for segment in split_segments(command):
-        i = 0
-
-        # Skip leading VAR=value environment assignments.
-        while i < len(segment) and "=" in segment[i] and not segment[i].startswith("-"):
-            i += 1
-        if i >= len(segment):
+    for segment in segments:
+        if segment == ["("]:
+            stack.append(cwd)
+            continue
+        if segment == [")"]:
+            cwd = stack.pop() if stack else cwd
             continue
 
-        if segment[i] == "cd":
-            target = segment[i + 1] if i + 1 < len(segment) else "~"
+        for i, token in enumerate(segment):
+            if token.startswith(REDIRECTING_VARS):
+                redirected = True
+            if re.match(r"(CLAUDECODE|GIT_CONFIG\w*)=|(-u|--unset=)CLAUDECODE$", token) or (
+                token == "CLAUDECODE" and {"unset", "-u", "--unset"} & set(segment[:i])
+            ):
+                return "changing the variables the git hooks rely on"
+
+            # Code inside a quoted string: sh -c '...', eval '...', "$(...)".
+            nested = None
+            if "eval" in segment[:i] or (
+                i > 0
+                and re.fullmatch(r"-[a-z]*c", segment[i - 1])
+                and SHELLS & {t.rsplit("/", 1)[-1] for t in segment[:i]}
+            ):
+                nested = token
+            elif "$(" in token or "`" in token:
+                nested = re.split(r"\$\(|`", token, maxsplit=1)[1].replace("`", " ; ")
+            if nested and (found := check(nested, cwd)):
+                return found
+
+            # Any position, so that wrappers and keywords (env, timeout, then) don't matter.
+            program = token.lstrip("`").rsplit("/", 1)[-1]
+            args = [a.rstrip("`") for a in segment[i + 1 :]]
+            found = None
+            if program == "git":
+                found = check_git(args, cwd, redirected)
+            elif program in FORGE_GUARDED:
+                found = check_forge(program, args, cwd, redirected)
+            if found:
+                return found
+
+        words = [t for t in segment if t not in ("{", "if", "then", "do", "else", "!")]
+        if words and words[0] in ("cd", "pushd"):
+            target = next((w for w in words[1:] if w != "--"), "~")
             cwd = os.path.join(cwd, os.path.expanduser(target))
-            continue
-
-        # Match on the program name, however it is spelled on disk.
-        program = segment[i].rsplit("/", 1)[-1]
-        if program in PR_CREATE:
-            args = segment[i + 1 :]
-            # -R/--repo targets a repo other than the one in cwd; don't follow it.
-            elsewhere = any(a.startswith(("-R", "--repo")) for a in args)
-            if args[:2] == PR_CREATE[program] and (elsewhere or repo_of(cwd) not in allowed):
-                yield " ".join([program, *args[:2]]), cwd
-            continue
-        if program != "git":
-            continue
-        i += 1
-
-        # Step over git's global options to reach the subcommand.
-        directory, unresolvable = cwd, False
-        while i < len(segment):
-            token = segment[i]
-            if token == "-C" and i + 1 < len(segment):
-                directory = os.path.join(directory, os.path.expanduser(segment[i + 1]))
-                i += 2
-            elif token.startswith(("--git-dir", "--work-tree")):
-                # These point git elsewhere; don't try to follow them.
-                unresolvable = True
-                i += 1 if "=" in token else 2
-            elif token in FLAGS_WITH_VALUE:
-                i += 2
-            elif token.startswith("-"):
-                i += 1
-            else:
-                break
-
-        if i >= len(segment) or segment[i] not in GUARDED:
-            continue
-        args = segment[i + 1 :]
-        if segment[i] == "tag" and (not args or TAG_LIST_FLAGS & set(args)):
-            continue
-        if unresolvable or repo_of(directory) not in allowed:
-            yield f"git {segment[i]}", directory
+        elif words and words[0] == "popd":
+            cwd = os.path.join(cwd, "-")
+    return None
 
 
 def main():
-    try:
-        payload = json.load(sys.stdin)
-    except ValueError:
-        return 0
-
+    payload = json.load(sys.stdin)
     command = (payload.get("tool_input") or {}).get("command") or ""
-    cwd = payload.get("cwd") or os.getcwd()
-    blocked = list(blocked_calls(command, cwd))
-    if not blocked:
+    found = check(command, payload.get("cwd") or os.getcwd())
+    if not found:
         return 0
-
-    sub, directory = blocked[0]
     print(
-        f"Blocked by ~/.claude/hooks/deny-git-commit.py: {sub} in {directory} is "
-        "not in ALLOWED_REPOS. The user makes their own commits, tags, pushes and PRs there. Leave "
-        "the work in the working tree and describe the suggested commit boundaries "
-        "instead.",
+        f"Blocked by ~/.claude/hooks/deny-git-commit.py: {found}. Claude may commit, tag, "
+        "push and open or merge PRs only in the repos in claude/hooks/allowed-repos, and "
+        "may not switch the guard off. Leave the work in the working tree and tell the "
+        "user what is left for them to do.",
         file=sys.stderr,
     )
     return 2
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except Exception as e:
+        print(f"deny-git-commit.py failed, so the command is blocked: {e!r}", file=sys.stderr)
+        sys.exit(2)

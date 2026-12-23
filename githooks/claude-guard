@@ -1,0 +1,34 @@
+#!/bin/sh
+# Refuse commits and pushes made by Claude outside claude/hooks/allowed-repos.
+# Called by the hooks next to it: claude-guard commit | claude-guard push <url>
+[ -n "$CLAUDECODE" ] || exit 0
+
+list="$(cd "$(dirname "$0")" && pwd -P)/../claude/hooks/allowed-repos"
+lower() { tr '[:upper:]' '[:lower:]'; }
+
+if [ "$1" = push ]; then
+	target="$2"
+	prefix="barnes-c/"
+	# github.com URL (scp-like, ssh or https) -> owner/name
+	key="$(printf '%s' "$2" | lower |
+		sed -E 's#^((ssh|https)://)?([^@/]*@)?github\.com[:/]##; s#/*$##; s#\.git$##')"
+else
+	# The common dir makes a worktree count as its main repo.
+	target="$(cd "$(git rev-parse --path-format=absolute --git-common-dir)/.." && pwd -P)"
+	prefix="$(printf '%s' "$(cd "$HOME" && pwd -P)/Code/" | lower)"
+	key="$(printf '%s' "$target" | lower)"
+fi
+
+# Throwaway repos, e.g. those created by test suites.
+case "$target" in
+*/../*) ;;
+/tmp/* | /private/tmp/* | /var/folders/* | /private/var/folders/*) exit 0 ;;
+esac
+
+while read -r name; do
+	[ -n "$name" ] && [ "$key" = "$prefix$name" ] && exit 0
+done <"$list"
+
+echo "claude-guard: Claude may not $1 here ($target is not in claude/hooks/allowed-repos)." >&2
+echo "Leave the work in the working tree; the user makes their own commits and pushes." >&2
+exit 1

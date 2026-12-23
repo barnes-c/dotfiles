@@ -5,3 +5,4 @@ claude/*
 !claude/hooks/
 claude/hooks/*
 !claude/hooks/deny-git-commit.py
+!claude/hooks/allowed-repos
