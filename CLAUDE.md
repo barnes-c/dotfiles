@@ -5,7 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Commands
 
 ```bash
-./install                        # link dotfiles into $HOME (idempotent), then re-export Brewfile
+./install                        # link dotfiles into $HOME (idempotent)
 ./install -v                     # same, with dotbot verbose output
 brew bundle --file ./Brewfile    # install the recorded formulas/casks/taps
 ```
@@ -20,8 +20,7 @@ config (dotbot is a git submodule) mapping repo files to their destinations. Fil
 `~/.gitconfig`). To add a dotfile, add it to the repo and add a line to `install.conf.yaml` —
 never symlink by hand.
 
-`install` is a thin wrapper: it syncs the dotbot submodule, runs dotbot, then runs
-`brew bundle dump --force`.
+`install` is a thin wrapper: it syncs the dotbot submodule and runs dotbot.
 
 Link targets are conditional on platform via `if:` guards in the config:
 
@@ -78,8 +77,8 @@ Never suggest `sudo ./install` as a shortcut — it recreates every `$HOME` link
 both work, but dotbot compares link targets as *strings* and reports a case-mismatched link as
 `Incorrect link`. `install` resolves `BASEDIR` through `realpath` to canonicalise this.
 
-**`./install` always dirties `Brewfile`,** because it ends with `brew bundle dump --force`. A
-modified `Brewfile` after running it is expected, not a change you introduced.
+**`Brewfile` is shared by several Macs and edited by hand.** Don't overwrite it with `brew bundle dump`,
+which drops everything the current Mac does not have.
 
 ## Post-install steps not covered by dotbot
 
