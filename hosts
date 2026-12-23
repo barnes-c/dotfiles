@@ -13,3 +13,14 @@
 127.0.0.1 www.spider-solitaire.app
 ::1 spider-solitaire.app
 ::1 www.spider-solitaire.app
+
+127.0.0.1 tiktok.com
+127.0.0.1 www.tiktok.com
+127.0.0.1 m.tiktok.com
+127.0.0.1 vm.tiktok.com
+127.0.0.1 vt.tiktok.com
+::1 tiktok.com
+::1 www.tiktok.com
+::1 m.tiktok.com
+::1 vm.tiktok.com
+::1 vt.tiktok.com

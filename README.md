@@ -33,6 +33,7 @@ To add a dotfile, commit it here and add an entry to `install.conf.yaml`. Don't 
 | `lima/claude.yaml`                         | `~/.lima/_templates/claude.yaml`                    | macOS           |
 | `krb5.conf`                                | `~/krb5.conf`                                       | Linux           |
 | `hosts`                                    | `/etc/hosts`                                        | Linux, non-CERN |
+| `hosts`                                    | `/etc/hosts` (copied, needs sudo)                   | macOS           |
 
 `claude/` is linked as a whole directory, so `claude/settings.json` and `claude/agents/` are
 the running Claude Code configuration rather than copies of it.

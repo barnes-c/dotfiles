@@ -44,3 +44,11 @@
                   defaults write com.superlogical.rex Workspace.terminalCopyOnSelect -bool true
                   defaults write com.superlogical.rex Workspace.terminalSmoothScrolling -bool true
             description: Configuring Rex app settings
+          # Copied, not linked: mDNSResponder cannot read files inside $HOME
+          - command: |
+                  [ "$(uname)" != Darwin ] && exit 0
+                  cmp -s hosts /etc/hosts && exit 0
+                  sudo cp hosts /etc/hosts && sudo dscacheutil -flushcache && sudo killall -HUP mDNSResponder
+            description: Installing /etc/hosts
+            stdin: true
+            stderr: true

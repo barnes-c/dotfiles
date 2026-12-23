@@ -29,6 +29,9 @@ Link targets are conditional on platform via `if:` guards in the config:
   `~/.lima/_templates/claude.yaml` are macOS-only
 - `krb5.conf` → `~/krb5.conf` and `hosts` → `/etc/hosts` are Linux-only, and the `/etc/hosts`
   link is further suppressed on CERN hosts (which manage their own)
+- on macOS `hosts` is *copied* to `/etc/hosts` by a `shell` step (prompting for sudo only when it
+  differs), because mDNSResponder cannot read a symlink target inside `$HOME`. Re-run `./install`
+  after editing `hosts`
 
 ### `claude/` is live config
 
