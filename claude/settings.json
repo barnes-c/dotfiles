@@ -174,7 +174,6 @@
       "Bash(*OS_USERNAME*)",
       "Bash(*TALOSCONFIG*)",
       "Bash(git -c:*)",
-      "Bash(git commit:*)",
       "Bash(talosctl config:*)",
       "Read(~/.aws/**)",
       "Read(~/.claude/.config.json)",
