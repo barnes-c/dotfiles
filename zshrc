@@ -107,8 +107,6 @@ export GOPATH=$(go env GOPATH 2>/dev/null || echo "$HOME/go")
 export PATH=$PATH:$GOPATH/bin
 # Kubernetes
 export KUBECONFIG="$HOME/.kube/config"
-# Anthropic
-export ANTHROPIC_TELEMETRY=0
 
 # === Aliases ===
 source $HOME/.aliases
