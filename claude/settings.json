@@ -10,7 +10,11 @@
     "OS_CLIENT_CONFIG_FILE": "/Users/barnes-c/.config/openstack/clouds.yaml",
     "OS_CLOUD": "readonly",
     "TALOSCONFIG": "/Users/barnes-c/.config/homelab/agent.talosconfig",
-    "GLAB_CONFIG_DIR": "/Users/barnes-c/.config/glab"
+    "GLAB_CONFIG_DIR": "/Users/barnes-c/.config/glab",
+    "GH_CONFIG_DIR": "/Users/barnes-c/.config/gh-agent",
+    "GIT_CONFIG_COUNT": "1",
+    "GIT_CONFIG_KEY_0": "include.path",
+    "GIT_CONFIG_VALUE_0": "/Users/barnes-c/.config/git/agent"
   },
   "attribution": {
     "commit": "",
@@ -180,6 +184,7 @@
       "Read(~/.claude/.config.json)",
       "Read(~/.claude/.credentials.json)",
       "Read(~/.config/gh/**)",
+      "Read(~/.config/gh-agent/**)",
       "Read(~/.docker/**)",
       "Read(~/.env)",
       "Read(~/.git-credentials)",
@@ -193,6 +198,7 @@
       "Read(~/.ssh/cern)",
       "Read(~/.ssh/id_*)",
       "Read(~/.talos/**)",
+      "Bash(*GH_CONFIG_DIR*)",
       "Bash(*GLAB_CONFIG_DIR*)",
       "Bash(*glab-cli*)",
       "Read(~/Library/Application Support/glab-cli/**)",
@@ -353,7 +359,7 @@
       ],
       "allowRead": [
         "~/.ssh/known_hosts",
-        "~/.config/gh"
+        "~/.config/gh-agent"
       ]
     },
     "enableWeakerNetworkIsolation": true

@@ -1,0 +1,11 @@
+# For coding agents only: use GitHub over HTTPS with the limited token in
+# ~/.config/gh-agent instead of the user's SSH key. Agents load it through
+# environment variables, see claude/settings.json.
+[url "https://github.com/"]
+	insteadOf = git@github.com:
+	insteadOf = ssh://git@github.com/
+
+[credential "https://github.com"]
+	# The empty value drops helpers configured elsewhere.
+	helper =
+	helper = "!GH_CONFIG_DIR=$HOME/.config/gh-agent gh auth git-credential"

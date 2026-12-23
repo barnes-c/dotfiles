@@ -27,6 +27,7 @@ To add a dotfile, commit it here and add an entry to `install.conf.yaml`. Don't 
 | `gitconfig`, `gitconfig.cern`, `gitignore` | `~/.gitconfig`, `~/.gitconfig.cern`, `~/.gitignore` | all             |
 | `gitconfig.signers`                        | `~/.ssh/git_signers`                                | all             |
 | `githooks`                                 | `~/.config/git/hooks`                               | all             |
+| `gitconfig.agent`                          | `~/.config/git/agent`                               | all             |
 | `sshconfig`                                | `~/.ssh/config`                                     | all             |
 | `claude`                                   | `~/.claude`                                         | macOS           |
 | `krb5.conf`                                | `/etc/krb5.conf`                                    | macOS           |

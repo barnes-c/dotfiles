@@ -48,6 +48,11 @@ Claude may commit, push and open PRs only in the repos listed in `claude/hooks/a
 - `claude/hooks/deny-git-commit.py` reads the command text and covers `gh`, `glab`, tags and attempts to
   switch the git hooks off
 
+Claude's `gh` and GitHub pushes use the fine-grained token in `~/.config/gh-agent/hosts.yml`, not the
+user's login: `settings.json` sets `GH_CONFIG_DIR` and loads `gitconfig.agent`. The token is limited to the
+same repos, so add a new repo both to `allowed-repos` and to the token on GitHub. Other agents can use the
+token by setting the same variables.
+
 Don't deny these in `settings.json` as well: a deny rule overrides the allowlist. Default branches of the
 listed repos are protected, so changes go through PRs.
 
