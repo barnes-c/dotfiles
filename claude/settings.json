@@ -174,8 +174,8 @@
       "Bash(*OS_USERNAME*)",
       "Bash(*TALOSCONFIG*)",
       "Bash(git -c:*)",
-      "Bash(git commit:*)",
       "Bash(talosctl config:*)",
+      "Edit(~/Code/dotfiles/githooks/**)",
       "Read(~/.aws/**)",
       "Read(~/.claude/.config.json)",
       "Read(~/.claude/.credentials.json)",
@@ -213,7 +213,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 /Users/barnes-c/.claude/hooks/deny-git-commit.py"
+            "command": "python3 /Users/barnes-c/.claude/hooks/deny-git-commit.py",
+            "onFailure": "block"
           }
         ]
       }

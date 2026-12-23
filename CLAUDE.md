@@ -40,7 +40,16 @@ Link targets are conditional on platform via `if:` guards in the config:
 takes effect immediately. Note `claude/CLAUDE.md` is the global, all-projects preferences file —
 distinct from this repo-scoped one.
 
-`claude/settings.json` denies `Bash(git commit:*)`, so commits are expected to be made by the user.
+Claude may commit, push and open PRs only in the repos listed in `claude/hooks/allowed-repos`
+(`~/Code/<name>` and `github.com/barnes-c/<name>`); elsewhere the user does. Two layers enforce it:
+
+- `githooks/claude-guard`, run by the global `prepare-commit-msg` and `pre-push` git hooks when
+  `CLAUDECODE` is set, covers commits and pushes however they are started
+- `claude/hooks/deny-git-commit.py` reads the command text and covers `gh`, `glab`, tags and attempts to
+  switch the git hooks off
+
+Don't deny these in `settings.json` as well: a deny rule overrides the allowlist. Default branches of the
+listed repos are protected, so changes go through PRs.
 
 ### Git identity switching
 

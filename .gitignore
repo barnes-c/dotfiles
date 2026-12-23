@@ -2,3 +2,7 @@ claude/*
 !claude/settings
 !claude/statusline.sh
 !claude/CLAUDE.md
+!claude/hooks/
+claude/hooks/*
+!claude/hooks/deny-git-commit.py
+!claude/hooks/allowed-repos
