@@ -1,8 +1,12 @@
 claude/*
-!claude/settings
-!claude/statusline.sh
 !claude/CLAUDE.md
+!claude/settings.json
+!claude/statusline.sh
+!claude/agents/
 !claude/hooks/
 claude/hooks/*
 !claude/hooks/deny-git-commit.py
 !claude/hooks/allowed-repos
+!claude/skills/
+claude/skills/*
+!claude/skills/glm-review/

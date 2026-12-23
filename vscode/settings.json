@@ -4,7 +4,6 @@
   "explorer.confirmDragAndDrop": false,
   "explorer.confirmDelete": false,
   "editor.formatOnSave": true,
-  "eslint.format.enable": true,
   "editor.defaultFormatter": "esbenp.prettier-vscode",
   "git.autofetch": true,
   "git.confirmSync": false,
@@ -90,20 +89,6 @@
   "docker.extension.dockerEngineAvailabilityPrompt": false,
   "editor.unicodeHighlight.invisibleCharacters": false,
   "docker.extension.enableComposeLanguageServer": false,
-  "files.exclude": {
-    "**/.trunk/*actions/": true,
-    "**/.trunk/*logs/": true,
-    "**/.trunk/*notifications/": true,
-    "**/.trunk/*out/": true,
-    "**/.trunk/*plugins/": true
-  },
-  "files.watcherExclude": {
-    "**/.trunk/*actions/": true,
-    "**/.trunk/*logs/": true,
-    "**/.trunk/*notifications/": true,
-    "**/.trunk/*out/": true,
-    "**/.trunk/*plugins/": true
-  },
   "[yaml]": {
     "editor.defaultFormatter": "redhat.vscode-yaml"
   },
@@ -169,86 +154,12 @@
   "typescript.preferences.organizeImports": {},
   "javascript.preferences.organizeImports": {},
   "workbench.secondarySideBar.defaultVisibility": "hidden",
-  "opa.dependency_paths.opa": "/Users/barnes-c/opa",
   "typescript.updateImportsOnFileMove.enabled": "always",
   "[markdown]": {
     "editor.defaultFormatter": "DavidAnson.vscode-markdownlint"
   },
-  "[bibtex]": {
-    "editor.defaultFormatter": "James-Yu.latex-workshop"
-  },
-  "[latex]": {
-    "editor.defaultFormatter": "James-Yu.latex-workshop"
-  },
-  "latex-workshop.bibtex-fields.sort.enabled": true,
-  "latex-workshop.bibtex-format.sort.enabled": true,
-  "latex-workshop.bibtex-format.trailingComma": true,
-  "latex-workshop.format.fixQuotes.enabled": true,
-  "latex-workshop.latex.tools": [
-    {
-      "name": "latexmk",
-      "command": "latexmk",
-      "args": [
-        "-synctex=1",
-        "-interaction=nonstopmode",
-        "-file-line-error",
-        "-shell-escape",
-        "-pdf",
-        "-outdir=%OUTDIR%",
-        "%DOC%"
-      ],
-      "env": {
-        "PATH": "/Library/TeX/texbin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
-      }
-    }
-  ],
-  "latex-workshop.formatting.latex": "latexindent",
-  "latex-workshop.formatting.tex-fmt.path": "latexindent",
-  "latex-workshop.latex.recipes": [
-    {
-      "name": "latexmk",
-      "tools": ["latexmk"]
-    },
-    {
-      "name": "latexmk (latexmkrc)",
-      "tools": ["latexmk_rconly"]
-    },
-    {
-      "name": "latexmk (lualatex)",
-      "tools": ["lualatexmk"]
-    },
-    {
-      "name": "latexmk (xelatex)",
-      "tools": ["xelatexmk"]
-    },
-    {
-      "name": "pdflatex -> bibtex -> pdflatex * 2",
-      "tools": ["pdflatex", "bibtex", "pdflatex", "pdflatex"]
-    },
-    {
-      "name": "Compile Rnw files",
-      "tools": ["rnw2tex", "latexmk"]
-    },
-    {
-      "name": "Compile Jnw files",
-      "tools": ["jnw2tex", "latexmk"]
-    },
-    {
-      "name": "Compile Pnw files",
-      "tools": ["pnw2tex", "latexmk"]
-    },
-    {
-      "name": "tectonic",
-      "tools": ["tectonic"]
-    },
-    {
-      "name": "latexmk (pdf, shell-escape, outdir)",
-      "tools": ["latexmk"]
-    }
-  ],
   "workbench.editorAssociations": {
-    "*.copilotmd": "vscode.markdown.preview.editor",
-    "*.pdf": "latex-workshop-pdf-hook"
+    "*.copilotmd": "vscode.markdown.preview.editor"
   },
   "claudeCode.preferredLocation": "sidebar",
   "[terraform]": {
@@ -257,9 +168,6 @@
   "terminal.integrated.initialHint": false,
   "python.analysis.typeCheckingMode": "strict",
   "chat.agentsControl.enabled": false,
-  "[nginx]": {
-    "editor.defaultFormatter": "ahmadalli.vscode-nginx-conf"
-  },
   "update.showReleaseNotes": false,
   "chat.tools.urls.autoApprove": {
     "https://code.visualstudio.com": true,

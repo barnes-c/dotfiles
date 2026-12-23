@@ -2,11 +2,6 @@
 	email      = christopher@barnes.biz
 	name       = Christopher Barnes
 
-[color]
-	diff = auto
-	status = auto
-	branch = auto
-
 [commit]
 	gpgSign = true
 
