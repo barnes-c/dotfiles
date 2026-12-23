@@ -13,9 +13,9 @@ cd dotfiles
 ```
 
 [`install`](https://github.com/barnes-c/dotfiles/blob/master/install) syncs the dotbot
-submodule, links everything declared in
-[`install.conf.yaml`](https://github.com/barnes-c/dotfiles/blob/master/install.conf.yaml),
-then re-exports the `Brewfile`. It is idempotent — re-run it after pulling changes.
+submodule and links everything declared in
+[`install.conf.yaml`](https://github.com/barnes-c/dotfiles/blob/master/install.conf.yaml).
+It is idempotent — re-run it after pulling changes.
 
 To add a dotfile, commit it here and add an entry to `install.conf.yaml`. Don't link by hand.
 
@@ -71,18 +71,20 @@ mkdir -p ~/bin && ln -sf ~/.fzf/bin/fzf ~/bin/fzf
 
 ### Homebrew
 
-To restore the recorded formulas, casks and taps:
+The `Brewfile` is shared by all Macs. To install everything in it:
 
 ```bash
 brew bundle --file ./Brewfile
 ```
 
-`./install` refreshes the `Brewfile` automatically on every run, so it will often show up as
-modified in `git status` afterwards. To export it by hand:
+It is edited by hand: `brew bundle dump --force` would drop whatever the current Mac does not have.
+To see how a Mac differs from it:
 
 ```bash
-brew bundle dump --describe --force
+diff <(grep -v '^#' Brewfile | sort) <(brew bundle dump --file=- | grep -v '^#' | sort)
 ```
+
+Lines only on the right are packages missing from the `Brewfile`, or dependencies, which are left out.
 
 ## Git identities
 
