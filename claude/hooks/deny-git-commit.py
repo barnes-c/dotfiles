@@ -10,16 +10,17 @@ It reads command text, so it is a guard rail, not a security boundary.
 Exit 0 allows the command; exit 2 blocks it and shows stderr to Claude.
 """
 
+import fnmatch
 import json
 import os
 import re
 import shlex
 import subprocess
 import sys
+from urllib.parse import unquote
 
-# One repo name per line: ~/Code/<name>, github.com/barnes-c/<name>.
+# One host/owner/repo pattern per line, matched against the URL of origin.
 ALLOWLIST = os.path.join(os.path.dirname(os.path.realpath(__file__)), "allowed-repos")
-OWNER = "barnes-c"
 TEMP_DIRS = ("/tmp/", "/private/tmp/", "/var/folders/", "/private/var/folders/")
 
 GIT_GUARDED = {"commit", "tag", "push"}
@@ -36,6 +37,8 @@ FORGE_GUARDED = {
 # API calls that do the same as the above, or that lift branch protection.
 API_GUARDED = re.compile(r"/(pulls|pulls/\d+/merge|merges|git/.+|contents/.+|releases.*)$")
 API_PROTECTION = re.compile(r"/(rulesets|branches/.+/protection)")
+GITLAB_API_GUARDED = re.compile(r"^(merge_requests|merge_requests/\d+/merge|repository/.+|releases.*)$")
+GITLAB_API_PROTECTION = re.compile(r"^protected_(branches|tags)")
 GRAPHQL_GUARDED = re.compile(
     r"(create|merge)PullRequest\b|AutoMerge|createCommitOnBranch|(create|update|delete)Refs?\b"
     r"|mergeBranch|RepositoryRuleset|BranchProtection"
@@ -52,31 +55,35 @@ def normalise(path):
     return os.path.realpath(os.path.expanduser(path)).casefold()
 
 
-def allowed_names():
+def url_allowed(url):
+    """Whether a scp-like, ssh or https URL, or host/owner/repo, is allow-listed."""
+    key, found = re.subn(r"^[a-z+]+://([^@/]*@)?([^/:]+)(:\d+)?/+", r"\2/", url.casefold())
+    if not found:
+        key = re.sub(r"^([^@/]*@)?([^/:]+):/*", r"\2/", key)
+    key = key.rstrip("/").removesuffix(".git")
     with open(ALLOWLIST) as f:
-        return {line.strip().casefold() for line in f if line.strip()}
+        patterns = [line.strip() for line in f if line.strip()]
+    return ".." not in key and any(fnmatch.fnmatchcase(key, p) for p in patterns)
+
+
+def git_output(path, *args):
+    out = subprocess.run(["git", "-C", path, *args], capture_output=True, text=True, timeout=5)
+    return out.stdout.strip() if out.returncode == 0 else ""
 
 
 def path_allowed(path):
     """Whether path is in an allow-listed or throwaway repo; worktrees count as their repo."""
-    out = subprocess.run(
-        ["git", "-C", path, "rev-parse", "--path-format=absolute", "--git-common-dir"],
-        capture_output=True,
-        text=True,
-        timeout=5,
-    )
-    if out.returncode != 0:
+    common = git_output(path, "rev-parse", "--path-format=absolute", "--git-common-dir")
+    if not common:
         return False
-    repo = normalise(os.path.dirname(out.stdout.strip().rstrip("/")))
-    return repo.startswith(TEMP_DIRS) or repo in {
-        normalise(f"~/Code/{name}") for name in allowed_names()
-    }
+    if normalise(os.path.dirname(common.rstrip("/"))).startswith(TEMP_DIRS):
+        return True
+    return url_allowed(git_output(path, "config", "--get", "remote.origin.url"))
 
 
-def slug_allowed(slug):
-    slug = re.sub(r"^(https://)?github\.com/", "", slug.casefold())
-    owner, _, name = slug.partition("/")
-    return owner == OWNER and name in allowed_names()
+def slug_allowed(slug, host="github.com"):
+    """Like url_allowed, for the owner/repo form that gh and glab also take."""
+    return url_allowed(slug if ":" in slug or slug.count("/") > 1 else f"{host}/{slug}")
 
 
 def tokenise(command):
@@ -135,6 +142,9 @@ def check_git(args, cwd, redirected):
             return "changing core.hooksPath"
     if sub == "push" and "--no-verify" in rest:
         return "git push --no-verify"
+    if sub == "push" and any("merge_request." in a for a in rest):
+        # In a fork, this may go to the upstream project.
+        return "merge request options in git push, use glab mr create -R chbarnes/<repo>"
     if sub not in GIT_GUARDED:
         return None
     if sub == "tag" and (not rest or TAG_LIST_FLAGS & set(rest)):
@@ -144,15 +154,43 @@ def check_git(args, cwd, redirected):
     return None
 
 
-def check_api(args):
-    text = " ".join(args)
+def check_gitlab_api(args, cwd):
+    if api_method(args) == "GET":
+        return None
     if any(a.strip("/") == "graphql" for a in args):
-        return "gh api graphql mutation" if GRAPHQL_GUARDED.search(text) else None
+        found = re.search(r"mergeRequest(Create|Accept)|commitCreate|createBranch|branchRule", " ".join(args))
+        return "glab api graphql mutation" if found else None
+    for arg in args:
+        match = re.match(r"(?:https://[^/]+/api/v4)?/?projects/([^/]+)/([^?]*)", arg)
+        if not match:
+            continue
+        project, path = unquote(match[1]), match[2].rstrip("/")
+        if GITLAB_API_PROTECTION.search(path):
+            return f"glab api {path}"
+        # A numeric project id can't be checked without asking GitLab.
+        if project in (":id", ":fullpath"):
+            ok = path_allowed(cwd)
+        else:
+            ok = "/" in project and slug_allowed(project, "gitlab.cern.ch")
+        if GITLAB_API_GUARDED.search(path) and not ok:
+            return f"glab api {path} on project {project}"
+    return None
+
+
+def api_method(args):
     method = option(args, "-X", "--method")
     if method is None:
         sends_body = any(option(args, n) is not None for n in ("-f", "-F", "--field", "--raw-field", "--input"))
         method = "POST" if sends_body else "GET"
-    if method.upper() == "GET":
+    return method.upper()
+
+
+def check_api(args):
+    text = " ".join(args)
+    if any(a.strip("/") == "graphql" for a in args):
+        return "gh api graphql mutation" if GRAPHQL_GUARDED.search(text) else None
+    method = api_method(args)
+    if method == "GET":
         return None
     for arg in args:
         match = re.match(r"(?:https://api\.github\.com)?/?repos/([^/]+/[^/]+)(/[^?]*)?", arg)
@@ -160,9 +198,9 @@ def check_api(args):
             continue
         slug, path = match[1], (match[2] or "").rstrip("/")
         if API_PROTECTION.search(path):
-            return f"gh api {method.upper()} {path}"
+            return f"gh api {method} {path}"
         if API_GUARDED.search(path) and not slug_allowed(slug):
-            return f"gh api {method.upper()} on {slug}"
+            return f"gh api {method} on {slug}"
     return None
 
 
@@ -179,12 +217,16 @@ def check_forge(program, args, cwd, redirected):
     if not words:
         return None
     if words[0] == "api":
-        return check_api(args) if program == "gh" else None
+        return check_api(args) if program == "gh" else check_gitlab_api(args, cwd)
     if len(words) < 2 or words[1] not in FORGE_GUARDED[program].get(words[0], ()):
         return None
     call = f"{program} {words[0]} {words[1]}"
     if repo is not None:
-        return None if program == "gh" and slug_allowed(repo) else f"{call} on {repo}"
+        host = "github.com" if program == "gh" else "gitlab.cern.ch"
+        return None if slug_allowed(repo, host) else f"{call} on {repo}"
+    if program == "glab" and words[0] == "mr":
+        # In a fork, glab may pick the upstream project.
+        return f"{call} without -R chbarnes/<repo>"
     return f"{call} in {cwd}" if redirected or not path_allowed(cwd) else None
 
 
