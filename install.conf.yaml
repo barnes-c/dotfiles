@@ -13,6 +13,7 @@
           ~/.ssh/git_signers: gitconfig.signers
           ~/.gitignore: gitignore
           ~/.config/git/hooks: githooks
+          ~/.config/git/agent: gitconfig.agent
           ~/.ssh/config: sshconfig
           ~/.config/rex/init.lua: rex/init.lua
           ~/.zshrc: zshrc
