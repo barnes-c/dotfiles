@@ -29,8 +29,11 @@ To add a dotfile, commit it here and add an entry to `install.conf.yaml`. Don't 
 | `githooks`                                 | `~/.config/git/hooks`                               | all             |
 | `gitconfig.agent`                          | `~/.config/git/agent`                               | all             |
 | `sshconfig`                                | `~/.ssh/config`                                     | all             |
+| `rex/init.lua`                             | `~/.config/rex/init.lua`                            | all             |
 | `claude`                                   | `~/.claude`                                         | macOS           |
 | `krb5.conf`                                | `/etc/krb5.conf`                                    | macOS           |
+| `gpg-agent.conf`                           | `~/.gnupg/gpg-agent.conf`                           | macOS           |
+| `vscode/settings.json`                     | VS Code user settings                               | macOS           |
 | `lima/claude.yaml`                         | `~/.lima/_templates/claude.yaml`                    | macOS           |
 | `krb5.conf`                                | `~/krb5.conf`                                       | Linux           |
 | `hosts`                                    | `/etc/hosts`                                        | Linux, non-CERN |
@@ -84,8 +87,9 @@ brew bundle dump --describe --force
 ## Git identities
 
 `gitconfig` holds the personal identity and conditionally includes `gitconfig.cern` via
-`includeIf "gitdir:"` for work checkouts under `~/Code/cern/` and the AFS home. Both sign
-commits with SSH keys; `gitconfig.signers` is the allowed-signers file used to verify them.
+`includeIf "gitdir:"` for work checkouts under `~/Code/cern/` and the AFS home. Personal
+commits are signed with GPG, CERN ones with an SSH key. `gitconfig.signers` is the allowed-signers
+file used to verify SSH signatures.
 
 ## Git hooks
 
@@ -98,6 +102,9 @@ people are left alone. Because `core.hooksPath` takes precedence over a reposito
 `.git/hooks`, the hook chains to a repo-local `commit-msg` first if one exists.
 
 Note that `git commit --no-verify` skips it.
+
+`claude-guard`, called by `prepare-commit-msg`, `applypatch-msg` and `pre-push`, refuses commits and
+pushes made by Claude Code outside the repos in `claude/hooks/allowed-repos`.
 
 ## Claude sandbox VM
 

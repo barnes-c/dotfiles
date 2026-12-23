@@ -44,7 +44,8 @@
                   [ "$(uname)" != Darwin ] && exit 0
                   defaults write com.superlogical.rex Workspace.terminalCopyOnSelect -bool true
                   defaults write com.superlogical.rex Workspace.terminalSmoothScrolling -bool true
-            description: Configuring Rex app settings
+                  defaults write digital.twisted.noTunes replacement /Applications/Spotify.app
+            description: Configuring Rex and noTunes
           # Copied, not linked: mDNSResponder cannot read files inside $HOME
           - command: |
                   [ "$(uname)" != Darwin ] && exit 0

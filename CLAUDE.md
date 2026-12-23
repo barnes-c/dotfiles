@@ -59,8 +59,8 @@ listed repos are protected, so changes go through PRs.
 ### Git identity switching
 
 `gitconfig` carries the personal identity and conditionally includes `gitconfig.cern` via
-`includeIf "gitdir:"` for `~/Code/cern/` and the AFS home. Both identities sign commits with
-SSH keys; `gitconfig.signers` is the allowed-signers file for verification.
+`includeIf "gitdir:"` for `~/Code/cern/` and the AFS home. The personal identity signs
+commits with GPG, the CERN one with an SSH key; `gitconfig.signers` is the allowed-signers file for both.
 
 ## Gotchas
 
@@ -76,8 +76,7 @@ Never suggest `sudo ./install` as a shortcut — it recreates every `$HOME` link
 
 **Path casing.** macOS's filesystem is case-insensitive, so `~/code/dotfiles` and `~/Code/dotfiles`
 both work, but dotbot compares link targets as *strings* and reports a case-mismatched link as
-`Incorrect link`. `install` resolves `BASEDIR` through `realpath` to canonicalise this. Beware that
-`alias c="cd $HOME/code"` in `aliases` lands you on the lowercase spelling.
+`Incorrect link`. `install` resolves `BASEDIR` through `realpath` to canonicalise this.
 
 **`./install` always dirties `Brewfile`,** because it ends with `brew bundle dump --force`. A
 modified `Brewfile` after running it is expected, not a change you introduced.

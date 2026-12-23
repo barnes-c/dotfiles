@@ -12,10 +12,10 @@ alias ciadm="ssh chbarnes@ciadm902.cern.ch -i $HOME/.ssh/cern"
 alias lxplus="ssh chbarnes@lxplus.cern.ch -i $HOME/.ssh/cern"
 
 # Shortcuts
-alias c="cd $HOME/code"
-alias dl="cd $HOME/downloads"
+alias c="cd $HOME/Code"
+alias dl="cd $HOME/Downloads"
 alias docker="podman"
-alias dt="cd $HOME/desktop"
+alias dt="cd $HOME/Desktop"
 alias g="git"
 alias ga="git add ."
 alias gc="git commit"
@@ -49,7 +49,7 @@ tofu() {
 claude-glm() {
   local model="${CLAUDE_GLM_MODEL:-qwen3.8-27b-fp16}"
   ANTHROPIC_BASE_URL="https://aigw.cern.ch" \
-  ANTHROPIC_AUTH_TOKEN="$(<"$HOME/.config/aigw/api-key")" \
+  ANTHROPIC_AUTH_TOKEN="$(security find-generic-password -a "$USER" -s cern-aigw -w)" \
   ANTHROPIC_DEFAULT_OPUS_MODEL="$model" \
   ANTHROPIC_DEFAULT_SONNET_MODEL="$model" \
   ANTHROPIC_DEFAULT_HAIKU_MODEL="$model" \
@@ -81,6 +81,9 @@ alias sudo="sudo "
 
 # Get week number
 alias week="date +%V"
+
+# === macOS-only ===
+if [[ "$OSTYPE" == darwin* ]]; then
 
 # Get macOS Software Updates, and update installed Homebrew packages, and Xcode
 # -y auto-approves; --no-quit prevents running cask apps from being closed.
@@ -128,11 +131,10 @@ alias ifactive="ifconfig | pcre2grep -M -o '^[^\t:]+:([^\n]|\n\t)*status: active
 # Trim new lines and copy to clipboard
 alias copy="tr -d '\n' | pbcopy"
 
-# Lock the screen (when going AFK)
-alias afk="/System/Library/CoreServices/Menu\ Extras/User.menu/Contents/Resources/CGSession -suspend"
+fi
 
 # Reload the shell (i.e. invoke as a login shell)
 alias reload="exec ${SHELL} -l"
 
 # Print each PATH entry on a separate line
-alias path="echo -e ${PATH//:/\\n}"
+alias path='print -l $path'
