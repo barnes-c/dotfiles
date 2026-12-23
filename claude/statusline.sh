@@ -32,6 +32,33 @@ if BRANCH=$(git -C "$DIR" branch --show-current 2>/dev/null) && [ -n "$BRANCH" ]
   LINE1="$LINE1 ⎇ $BRANCH"
 fi
 [ -n "$WORKTREE" ] && LINE1="$LINE1 ${DIM}(wt: $WORKTREE)${OFF}"
+
+# Pipeline status of the branch's GitLab MR, which Claude Code's footer doesn't show.
+# glab runs in the background and the result is cached, so the line never waits.
+REMOTE=$(git -C "$DIR" remote get-url origin 2>/dev/null)
+if [ -n "$BRANCH" ] && [[ $REMOTE == *gitlab.cern.ch* ]] && command -v glab >/dev/null; then
+  PROJ=${REMOTE#*gitlab.cern.ch}; PROJ=${PROJ#:7999}; PROJ=${PROJ#[:/]}; PROJ=${PROJ%.git}
+  CACHE_DIR="${TMPDIR:-/tmp}/claude-statusline-ci"; mkdir -p "$CACHE_DIR"
+  CACHE="$CACHE_DIR/$(printf '%s' "$PROJ@$BRANCH" | shasum | cut -c1-16)"
+  MTIME=$(stat -c %Y "$CACHE" 2>/dev/null || /usr/bin/stat -f %m "$CACHE" 2>/dev/null || echo 0)
+  if (($(date +%s) - MTIME > 60)); then
+    touch "$CACHE"
+    (
+      P=$(jq -rn --arg s "$PROJ" '$s|@uri'); B=$(jq -rn --arg s "$BRANCH" '$s|@uri')
+      IID=$(glab api "projects/$P/merge_requests?source_branch=$B&state=opened&per_page=1" | jq -r '.[0].iid // empty')
+      if [ -n "$IID" ]; then
+        glab api "projects/$P/merge_requests/$IID" | jq -r '.head_pipeline.status // empty'
+      fi >"$CACHE.tmp"
+      mv "$CACHE.tmp" "$CACHE"
+    ) >/dev/null 2>&1 &
+  fi
+  case $(<"$CACHE") in
+    success) LINE1="$LINE1  ${GREEN}✓${OFF}" ;;
+    failed) LINE1="$LINE1  ${RED}✗${OFF}" ;;
+    running|pending|created|preparing|waiting_for_resource) LINE1="$LINE1  ${YELLOW}●${OFF}" ;;
+    canceled|skipped|manual) LINE1="$LINE1  ${DIM}○${OFF}" ;;
+  esac
+fi
 printf '%s\n' "$LINE1"
 
 # Line 2: model + effort + context window + session (5h) + week (7d) usage
