@@ -64,6 +64,23 @@ Report a move under *Action needed* with both versions. For a chart, render the 
 values: it may ignore the old keys silently. A source repo with a new owner is only worth a note while the
 packages are still published at the old address.
 
+### Unpinned tools
+
+Renovate opens no PR for a tool without a fixed version, so its upgrades never reach the collected list.
+Look for:
+
+- **CI:** setup actions without a version input or with `latest`, and install scripts or `docker run`
+  images without a version.
+- **Ranges:** constraints such as `required_version = "~> 1.12"` that let new minor versions in without an
+  edit.
+- **Wrong source:** entries on the Dependency Dashboard that name another project, such as
+  `hashicorp/terraform` in a repo that uses OpenTofu. The dashboard keeps the old name after a fix, so
+  check the Renovate config for an `overridePackageName` first.
+
+List the releases of each tool published since `<since>` and review them like any other upgrade. Under
+*Action needed*, suggest a pin that Renovate can update, once per tool. Skip tools whose version comes from
+a pinned action or image.
+
 ## 2. Find the real change
 
 - Cover every version between old and new, not just the last one.
