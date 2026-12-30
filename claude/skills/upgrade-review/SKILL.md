@@ -74,7 +74,8 @@ Look for:
 - **Ranges:** constraints such as `required_version = "~> 1.12"` that let new minor versions in without an
   edit.
 - **Wrong source:** entries on the Dependency Dashboard that name another project, such as
-  `hashicorp/terraform` in a repo that uses OpenTofu.
+  `hashicorp/terraform` in a repo that uses OpenTofu. The dashboard keeps the old name after a fix, so
+  check the Renovate config for an `overridePackageName` first.
 
 List the releases of each tool published since `<since>` and review them like any other upgrade. Under
 *Action needed*, suggest a pin that Renovate can update, once per tool. Skip tools whose version comes from
