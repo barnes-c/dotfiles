@@ -9,4 +9,6 @@ claude/hooks/*
 !claude/hooks/allowed-repos
 !claude/skills/
 claude/skills/*
+!claude/skills/cluster-review/
 !claude/skills/glm-review/
+!claude/skills/upgrade-review/
