@@ -8,9 +8,6 @@
 [tag]
 	gpgSign = true
 
-[credential]
-	helper = store
-
 [diff]
 	tool = vimdiff
 
@@ -38,6 +35,10 @@
 
 [init]
 	defaultBranch = master
+
+# Linked on macOS only; Git ignores a missing include.
+[include]
+	path = ~/.gitconfig.macos
 
 # Per-machine overrides (untracked). Kept above the CERN includes so those still win.
 [include]
