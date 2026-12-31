@@ -1,0 +1,4 @@
+[credential]
+	# The empty value drops helpers configured elsewhere.
+	helper =
+	helper = osxkeychain
