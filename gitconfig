@@ -8,9 +8,6 @@
 [tag]
 	gpgSign = true
 
-[credential]
-	helper = store
-
 [diff]
 	tool = vimdiff
 
