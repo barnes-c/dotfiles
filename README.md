@@ -32,7 +32,6 @@ To add a dotfile, commit it here and add an entry to `install.conf.yaml`. Don't 
 | `rex/init.lua`                             | `~/.config/rex/init.lua`                            | all             |
 | `claude`                                   | `~/.claude`                                         | macOS           |
 | `krb5.conf`                                | `/etc/krb5.conf`                                    | macOS           |
-| `gitconfig.macos`                          | `~/.gitconfig.macos`                                | macOS           |
 | `gpg-agent.conf`                           | `~/.gnupg/gpg-agent.conf`                           | macOS           |
 | `vscode/settings.json`                     | VS Code user settings                               | macOS           |
 | `lima/claude.yaml`                         | `~/.lima/_templates/claude.yaml`                    | macOS           |
@@ -93,9 +92,6 @@ Lines only on the right are packages missing from the `Brewfile`, or dependencie
 `includeIf "gitdir:"` for work checkouts under `~/Code/cern/` and the AFS home. Personal
 commits are signed with GPG, CERN ones with an SSH key. `gitconfig.signers` is the allowed-signers
 file used to verify SSH signatures.
-
-HTTPS credentials go to the macOS Keychain (`gitconfig.macos`) and, on Linux, to the plaintext
-`~/.git-credentials`.
 
 ## Git hooks
 
