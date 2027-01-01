@@ -16,6 +16,7 @@
           ~/.config/git/agent: gitconfig.agent
           ~/.ssh/config: sshconfig
           ~/.config/rex/init.lua: rex/init.lua
+          ~/.vimrc: vimrc
           ~/.zshrc: zshrc
           ~/.claude:
                   path: claude

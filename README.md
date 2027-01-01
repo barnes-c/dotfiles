@@ -30,6 +30,7 @@ To add a dotfile, commit it here and add an entry to `install.conf.yaml`. Don't 
 | `gitconfig.agent`                          | `~/.config/git/agent`                               | all             |
 | `sshconfig`                                | `~/.ssh/config`                                     | all             |
 | `rex/init.lua`                             | `~/.config/rex/init.lua`                            | all             |
+| `vimrc`                                    | `~/.vimrc`                                          | all             |
 | `claude`                                   | `~/.claude`                                         | macOS           |
 | `krb5.conf`                                | `/etc/krb5.conf`                                    | macOS           |
 | `gpg-agent.conf`                           | `~/.gnupg/gpg-agent.conf`                           | macOS           |
