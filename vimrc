@@ -4,3 +4,6 @@ unlet! skip_defaults_vim
 runtime defaults.vim
 
 set number
+
+" Yank, delete and paste through the system clipboard
+set clipboard=unnamed
